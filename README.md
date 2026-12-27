@@ -2,15 +2,23 @@
 
 AI 备课授课一体化的黑板教学原型：粘贴文本或拍照上传图片素材，AI 备成多页粉笔板书（图示 + 彩色重点 + 口语化讲稿），教师配音逐块讲解、板书同步书写、讲到哪句讲义记哪句；支持指行提问、手写涂鸦、课程存档。
 
+# 拟解决的痛点
+大模型产生的信息通常写成纯文字文档，阅读枯燥，冗长，不适合人类阅读和记忆
+
+# 启发
+我们上了20年学校，大部分知识是通过黑板+老师讲解获取的，我们能不能做一个类似于上课板书的动态讲解软件？
+
+# 功能
+1. 将一个知识点或者大模型的输出文字转成黑板报，动画板书、语音同步讲解，重点会圈会划，图文并茂，讲述放个类似于老师上课，生动亲切
+2. 有问题可以提问，支持点击提问、语音提问
+3. 支持板书粉笔风格，用户可涂鸦笔记，可保存课程/截图
+4. 平板/手机/电脑都可用
+
+# 试用网址
+https://chat2md.site/bb
+
+
 ## 效果展示
-
-### 演示视频
-
-| 中文演示（备课 → 授课全流程） | English Demo |
-| :---: | :---: |
-| 🎬 [▶ 在线播放](https://chat2md.site/bb/media/demo_zh.mp4) · [⬇ 下载](https://github.com/agi-hub/blackboard/releases/download/media/demo_zh.mp4) | 🎬 [▶ Play](https://chat2md.site/bb/media/demo_en.mp4) · [⬇ Download](https://github.com/agi-hub/blackboard/releases/download/media/demo_en.mp4) |
-
-> 图片与视频均由站点 <https://chat2md.site/bb> 在线提供（`public/media/`，gitignore 不入库；README 若直链 raw.githubusercontent 会因部分网络无法访问而不显示）；源文件另存独立 [`assets` 分支](https://github.com/agi-hub/blackboard/tree/assets) 与 [Release 附件](https://github.com/agi-hub/blackboard/releases/tag/media)——均不进 main、不占仓库体积。
 
 ### 截图
 
@@ -27,11 +35,18 @@ AI 备课授课一体化的黑板教学原型：粘贴文本或拍照上传图�
 | --- | --- |
 | <img src="https://chat2md.site/bb/media/screenshot9.jpg" width="230" alt="手机竖屏截图 1"> | <img src="https://chat2md.site/bb/media/screenshot10.jpg" width="230" alt="手机竖屏截图 2"> |
 
-## 运行环境
+### 演示视频
 
+| 中文演示（备课 → 授课全流程） | English Demo |
+| :---: | :---: |
+| 🎬 [▶ 在线播放](https://chat2md.site/bb/media/demo_zh.mp4) · [⬇ 下载](https://github.com/agi-hub/blackboard/releases/download/media/demo_zh.mp4) | 🎬 [▶ Play](https://chat2md.site/bb/media/demo_en.mp4) · [⬇ Download](https://github.com/agi-hub/blackboard/releases/download/media/demo_en.mp4) |
+
+## 运行环境
+服务器端：
 - **Bun ≥ 1.0**（唯一的运行时依赖，无任何 npm 包依赖）
   - 安装：`curl -fsSL https://bun.sh/install | bash`
-- 现代浏览器（Chrome / Edge / Safari）
+客户端：
+- 现代浏览器（Chrome / Edge / Safari），电脑/平板/手机都支持，含横竖屏适配。
 
 ## 快速开始
 
@@ -48,9 +63,7 @@ bun server.ts        # 或 bun run start；默认 http://127.0.0.1:8918
 | 配音 TTS | SiliconFlow 兼容 /audio/speech 的 baseUrl + API Key + 模型 + 音色（8 款预置男女声） |
 | 外观 | 板书字体（楷体/行楷/宋体/黑体/圆体/仿宋）+ 字体磨砂感（粉笔颗粒强度五档） |
 
-配置持久化在本机 `config.json`（权限 600，已被 gitignore）。也可复制 `config.example.json` 手工填写。
-
-> **密钥安全**：`config.json` 含真实 API Key，**永远不要提交或推送**。本仓库的 `pre-push` 钩子（`.git/hooks/pre-push`）会在推送前扫描所有待推送提交的新增行，命中 API 密钥格式或触及 `config.json` 即拒绝推送。克隆后如需启用同一防线，可执行：`cp .githooks/pre-push.example .git/hooks/pre-push && chmod +x .git/hooks/pre-push`。
+配置持久化在本机 `config.json`。
 
 ## 功能总览
 
@@ -78,49 +91,6 @@ bun server.ts        # 或 bun run start；默认 http://127.0.0.1:8918
 - 💾 **保存课程**：AI 备课输出存为纯文本 JSON（板书+讲稿+SVG+标记，~4KB/课，不含音频图像）
 - 📂 **加载课程**：重建图示、按当前音色重新合成语音、自动开讲——换音色重放同节课
 
-### 其它
-- 📷 截屏（3200×2000 高清 PNG）、⛶ 全屏（双击黑板也可）、◐ 黑板/绿板主题
-
-## 架构
-
-```
-public/            前端（纯原生 JS，零框架零构建）
-  index.html         页面骨架：顶栏/粉笔槽/黑板/抽屉/解答面板/讲义区/设置
-  style.css          黑板、木框、磁吸粉笔槽样式
-  app.js             粉笔引擎 + 排版器 + 讲解时间线（逻辑坐标 1600×1000，三层 canvas）
-  media/             演示视频（gitignore，README 引用；本地运行可选放入）
-server.ts          Bun 代理：静态托管 + LLM/TTS 转发（密钥不出本机）+ 令牌桶限流 + 配置管理
-config.json        运行时配置（gitignore）
-```
-
-### 板书协议（AI 输出约束）
-
-```json
-{"pages":[{"title":{...,"say":"口播讲稿"},"regions":[...],
-  "blocks":[{"region","text","say","svg","emphasis":[],"fontSize","color"}],
-  "summary":{...}}]}
-```
-
-- `say` 讲稿嵌标记：`circle{词}`/`underline{词}`（板书动作）、`math{公式}`（TTS 直读）
-- 服务端字段容错 + 坐标钳制；前端确定性排版（区域只是语义分组，位置由排版器计算）
-
-## API
-
-| 端点 | 说明 |
-|---|---|
-| `POST /api/text2board` | `{text, canvasW, canvasH}` → 多页板书 JSON（无图自动补画） |
-| `POST /api/ask` | `{line, context, x, y}` → 指行解释文本 |
-| `POST /api/tts` | `{text, voice}` → `{audio: dataURL}`（mp3） |
-| `GET/POST /api/config` | 读（密钥打码）/ 写配置 |
-
-限流默认 10 次/分钟（令牌桶）。
-
-## 常见问题
-
-- **没声音**：看页面 toast 提示——TTS 失败会告知原因（余额/Key），自动切无声模式
-- **图内文字小**：已保证有效字号 ≥20px（受区域宽度物理限制的极端情况除外）
-- **端口占用**：`PORT=9000 bun server.ts`
-
 ## 在 iPad / iPhone 上使用（PWA）
 
 1. Mac 与 iPad/手机连接**同一 WiFi**
@@ -129,3 +99,9 @@ config.json        运行时配置（gitignore）
 4. Apple Pencil 直接书写（已支持压感）；双指/双击等触屏交互与桌面一致
 
 > 注意：此方式需要 Mac 上的 `bun server.ts` 保持运行。服务当前**无鉴权**，仅限家庭/教室局域网使用；如需公网访问，须先加访问令牌。若要做成 App Store 上的独立 App，用 Capacitor 把 `public/` 打包为 iOS 壳即可（需 Apple 开发者账号）。
+
+## 常见问题
+
+- **没声音**：看页面 toast 提示——TTS 失败会告知原因（余额/Key），自动切无声模式
+- **图内文字小**：已保证有效字号 ≥20px（受区域宽度物理限制的极端情况除外）
+- **端口占用**：`PORT=9000 bun server.ts`
